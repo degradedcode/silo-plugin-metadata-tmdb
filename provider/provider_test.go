@@ -1275,8 +1275,14 @@ func TestGetEpisodesReturnsRawStillPath(t *testing.T) {
 						"episode_number": 5,
 						"name":           "Test Episode",
 						"still_path":     "/still.jpg",
+						"guest_stars": []map[string]any{{"id": 42, "name": "Guest Actor", "character": "Visitor", "profile_path": "/guest.jpg"}},
 					},
 				},
+			})
+		case "/tv/77/season/2/episode/5/credits":
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"cast": []map[string]any{{"id": 24, "name": "Episode Actor", "character": "Host", "order": 3, "profile_path": "/actor.jpg"}},
+				"guest_stars": []map[string]any{{"id": 42, "name": "Guest Actor", "character": "Visitor", "profile_path": "/guest.jpg"}},
 			})
 		default:
 			t.Fatalf("unexpected path: %s", r.URL.String())
@@ -1298,6 +1304,12 @@ func TestGetEpisodesReturnsRawStillPath(t *testing.T) {
 	}
 	if episodes[0].StillPath != "/still.jpg" {
 		t.Fatalf("episode still = %q", episodes[0].StillPath)
+	}
+	if len(episodes[0].Cast) != 1 || episodes[0].Cast[0].Name != "Episode Actor" || episodes[0].Cast[0].Character != "Host" || episodes[0].Cast[0].TmdbID != "24" || episodes[0].Cast[0].SortOrder != 3 {
+		t.Fatalf("episode cast = %+v", episodes[0].Cast)
+	}
+	if len(episodes[0].GuestStars) != 1 || episodes[0].GuestStars[0].Name != "Guest Actor" || episodes[0].GuestStars[0].Character != "Visitor" || episodes[0].GuestStars[0].TmdbID != "42" || episodes[0].GuestStars[0].PhotoPath != "/guest.jpg" {
+		t.Fatalf("episode guest stars = %+v", episodes[0].GuestStars)
 	}
 }
 

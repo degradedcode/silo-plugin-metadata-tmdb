@@ -204,6 +204,12 @@ type EpisodeDetail struct {
 	GuestStars    []CastMember `json:"guest_stars"`
 }
 
+// EpisodeCredits is returned by /tv/{id}/season/{season}/episode/{episode}/credits.
+type EpisodeCredits struct {
+	Cast       []CastMember `json:"cast"`
+	GuestStars []CastMember `json:"guest_stars"`
+}
+
 // ---------------------------------------------------------------------------
 // Find by external ID
 // ---------------------------------------------------------------------------

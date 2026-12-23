@@ -75,6 +75,24 @@ type Person struct {
 	UpdatedAt      time.Time
 }
 
+// EpisodeGuestStar is a TMDB episode-specific guest-star credit.
+type EpisodeGuestStar struct {
+	Name      string
+	Character string
+	SortOrder int
+	TmdbID    string
+	PhotoPath string
+}
+
+// EpisodeCastMember is a regular cast credit tied to one TV episode.
+type EpisodeCastMember struct {
+	Name      string
+	Character string
+	SortOrder int
+	TmdbID    string
+	PhotoPath string
+}
+
 // ItemPerson represents a person's credit on a specific media item.
 type ItemPerson struct {
 	Person

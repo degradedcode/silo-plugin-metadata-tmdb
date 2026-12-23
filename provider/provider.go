@@ -796,6 +796,10 @@ func (p *Provider) GetEpisodes(ctx context.Context, req metadata.EpisodesRequest
 
 	var episodes []metadata.EpisodeResult
 	for _, ep := range season.Episodes {
+		credits, err := p.client.GetEpisodeCredits(ctx, id, req.SeasonNumber, ep.EpisodeNumber, lang)
+		if err != nil {
+			return nil, fmt.Errorf("tmdb: episode %d credits: %w", ep.EpisodeNumber, err)
+		}
 		epResult := metadata.EpisodeResult{
 			ProviderIDs:   map[string]string{"tmdb": strconv.Itoa(ep.ID)},
 			SeasonNumber:  ep.SeasonNumber,
@@ -805,6 +809,25 @@ func (p *Provider) GetEpisodes(ctx context.Context, req metadata.EpisodesRequest
 			Runtime:       ep.Runtime,
 			AirDate:       ep.AirDate,
 			StillPath:     ep.StillPath,
+		}
+		for _, actor := range credits.Cast {
+			epResult.Cast = append(epResult.Cast, models.EpisodeCastMember{
+				Name: actor.Name, Character: actor.Character, SortOrder: actor.Order,
+				TmdbID: strconv.Itoa(actor.ID), PhotoPath: actor.ProfilePath,
+			})
+		}
+		guests := credits.GuestStars
+		if len(guests) == 0 {
+			guests = ep.GuestStars
+		}
+		for i, guest := range guests {
+			epResult.GuestStars = append(epResult.GuestStars, models.EpisodeGuestStar{
+				Name:           guest.Name,
+				Character:      guest.Character,
+				SortOrder:      i,
+				TmdbID:         strconv.Itoa(guest.ID),
+				PhotoPath:      guest.ProfilePath,
+			})
 		}
 		if ep.VoteAverage > 0 {
 			epResult.Ratings.TMDB = ep.VoteAverage

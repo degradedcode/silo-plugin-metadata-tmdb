@@ -168,6 +168,38 @@ func (s *metadataServer) GetEpisodes(ctx context.Context, req *pluginv1.GetEpiso
 		if err != nil {
 			return nil, err
 		}
+		var episodeMetadata *structpb.Struct
+		metadataFields := make(map[string]any)
+		if len(result.Cast) > 0 {
+			cast := make([]any, 0, len(result.Cast))
+			for _, actor := range result.Cast {
+				cast = append(cast, map[string]any{
+					"name": actor.Name,
+					"character": actor.Character,
+					"order": actor.SortOrder,
+					"tmdb_id": actor.TmdbID,
+					"profile_path": tmdbCanonicalPath("profile", actor.PhotoPath),
+				})
+			}
+			metadataFields["cast"] = cast
+		}
+		if len(result.GuestStars) > 0 {
+			guestStars := make([]any, 0, len(result.GuestStars))
+			for _, guest := range result.GuestStars {
+				guestStars = append(guestStars, map[string]any{
+					"name": guest.Name,
+					"kind": "guest_star",
+					"character": guest.Character,
+					"sort_order": guest.SortOrder,
+					"tmdb_id": guest.TmdbID,
+					"photo_path": tmdbCanonicalPath("profile", guest.PhotoPath),
+				})
+			}
+			metadataFields["guest_stars"] = guestStars
+		}
+		if len(metadataFields) > 0 {
+			episodeMetadata = structFromMap(metadataFields)
+		}
 		response.Episodes = append(response.Episodes, &pluginv1.EpisodeRecord{
 			ProviderId:    result.ContentID,
 			SeasonNumber:  int32(result.SeasonNumber),
@@ -179,6 +211,7 @@ func (s *metadataServer) GetEpisodes(ctx context.Context, req *pluginv1.GetEpiso
 			StillPath:     tmdbCanonicalPath("still", result.StillPath),
 			ProviderIds:   providerIDs,
 			Ratings:       ratingsStruct(result.Ratings),
+			Metadata:      episodeMetadata,
 			// The coordinates are set only for another ordering than the
 			// default; nil leaves the optional field absent.
 			AbsoluteNumber:       optionalInt32(result.AbsoluteNumber),

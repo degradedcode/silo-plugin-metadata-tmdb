@@ -766,6 +766,16 @@ func (c *Client) GetSeason(ctx context.Context, tvID, seasonNumber int, lang str
 	return season.clone(), nil
 }
 
+// GetEpisodeCredits fetches cast, crew, and guest-star credits for one TV episode.
+func (c *Client) GetEpisodeCredits(ctx context.Context, tvID, seasonNumber, episodeNumber int, lang string) (*EpisodeCredits, error) {
+	path := fmt.Sprintf("/tv/%d/season/%d/episode/%d/credits?language=%s", tvID, seasonNumber, episodeNumber, url.QueryEscape(lang))
+	var credits EpisodeCredits
+	if err := c.doGet(ctx, path, &credits); err != nil {
+		return nil, err
+	}
+	return &credits, nil
+}
+
 // GetEpisodeGroups lists the episode groups (alternative episode orders) of a
 // TV series.
 func (c *Client) GetEpisodeGroups(ctx context.Context, tvID int) (*EpisodeGroupList, error) {

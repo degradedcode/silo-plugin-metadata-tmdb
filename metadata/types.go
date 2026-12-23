@@ -225,6 +225,8 @@ type EpisodeResult struct {
 	Runtime       int
 	Ratings       Ratings
 	StillPath     string
+	Cast          []models.EpisodeCastMember
+	GuestStars    []models.EpisodeGuestStar
 	// AbsoluteNumber is the episode's position through the whole series,
 	// specials excluded, when the order defines one.
 	AbsoluteNumber *int
